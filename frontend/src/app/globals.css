@@ -1,0 +1,35 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap');
+:root{--paper:#f7f5ef;--ink:#24352d;--green:#315b48;--muted:#7b8179;--line:#e5e1d7;--white:#fff}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0;color:var(--ink);font-family:'DM Sans',sans-serif}
+button,input,textarea{font:inherit}
+.shell{max-width:760px;margin:0 auto;padding:28px 22px 50px}
+.nav{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:20px}
+.brand{font-weight:700;letter-spacing:.16em;font-size:18px}.brand span{color:#b18b52}
+.nav-note,.muted{color:var(--muted);font-size:13px}
+.hero{padding:76px 0 42px}
+.eyebrow{font-size:10px;letter-spacing:.2em;font-weight:700;color:#9a8056}
+h1{font:500 clamp(38px,8vw,60px)/1.12 'Playfair Display',serif;letter-spacing:-.04em;margin:18px 0}
+h1 em{color:var(--green);font-weight:500}
+.intro{max-width:480px;color:#68736a;line-height:1.8}
+.panel,.result{background:var(--white);border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:0 12px 40px #26382a0a}
+h2{font:500 25px 'Playfair Display',serif;margin:0 0 12px}
+.stack{display:flex;flex-direction:column;gap:12px;margin-top:22px}
+label{font-size:13px;font-weight:600}
+input,textarea{border:1px solid var(--line);border-radius:12px;background:#fcfbf8;padding:14px;color:var(--ink);outline:none}
+input:focus,textarea:focus{border-color:var(--green)}
+textarea{resize:vertical;line-height:1.7}
+button{border:0;border-radius:12px;background:var(--green);color:white;padding:13px 18px;font-weight:600;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+.panel-head,.form-foot{display:flex;justify-content:space-between;align-items:center;gap:14px}
+.ghost{background:transparent;color:var(--green);padding:8px}
+.notice{background:#f0eadc;border-radius:12px;padding:14px;margin-top:18px;font-size:14px}
+.result{margin-top:24px;line-height:1.8}
+.verse{background:#f8f6f0;border-radius:16px;padding:24px;margin:22px 0}
+.arabic{font-family:serif;font-size:32px;line-height:2;text-align:center}
+.verse small{color:var(--muted)}
+.question{border-left:3px solid #b18b52;padding:8px 16px;margin:22px 0;background:#faf8f2}
+.small{font-size:12px}
+footer{text-align:center;color:var(--muted);font-size:12px;line-height:1.8;margin:44px auto 0;max-width:430px}
+@media(max-width:520px){.shell{padding:20px 16px}.hero{padding:54px 0 30px}.panel,.result{padding:20px}.nav-note{font-size:11px}}
