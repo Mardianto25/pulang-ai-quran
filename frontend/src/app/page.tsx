@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { createReflection, ReflectionResult } from "@/lib/api";
 
@@ -11,7 +11,7 @@ export default function HomePage() {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<ReflectionResult | null>(null);
   const [signedIn, setSignedIn] = useState(false);
-  const supabase = createClient();
+  const supabase = useMemo(() => createClient(), []);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSignedIn(Boolean(data.session)));
