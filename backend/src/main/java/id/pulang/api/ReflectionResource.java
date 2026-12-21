@@ -7,6 +7,8 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DELETE;
+import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
@@ -32,5 +34,17 @@ public class ReflectionResource {
                 "Belum ada ayat dan sumber terverifikasi yang cukup relevan. Silakan coba kembali setelah koleksi ditinjau.");
         }
         return new ApiResponse<>(true, result, null, null);
+    }
+
+    @DELETE
+    @Path("/{reflectionId}")
+    @RolesAllowed("authenticated")
+    public ApiResponse<Boolean> delete(@PathParam("reflectionId") String reflectionId) {
+        try {
+            reflectionService.deleteReflection(jwt.getSubject(), java.util.UUID.fromString(reflectionId));
+            return new ApiResponse<>(true, true, null, null);
+        } catch (IllegalArgumentException e) {
+            return new ApiResponse<>(false, false, "INVALID_ID", "ID refleksi tidak valid.");
+        }
     }
 }
