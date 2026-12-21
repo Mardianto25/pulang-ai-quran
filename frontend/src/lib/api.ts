@@ -34,3 +34,17 @@ export async function createReflection(story: string, accessToken: string): Prom
   }
   return payload.data as ReflectionResult;
 }
+
+
+export async function deleteReflection(reflectionId: string, accessToken: string): Promise<void> {
+  const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
+  if (!baseUrl) throw new Error("API base URL is not configured");
+  const response = await fetch(`${baseUrl}/api/v1/reflections/${encodeURIComponent(reflectionId)}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  const payload = await response.json();
+  if (!response.ok || !payload.success) {
+    throw new Error(payload.message ?? "Cerita belum berhasil dihapus.");
+  }
+}
