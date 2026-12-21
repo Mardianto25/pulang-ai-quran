@@ -104,6 +104,27 @@ public class ReflectionService {
                 verse.tafsirSource(), verse.tafsirReference()));
     }
 
+    public void deleteReflection(String userId, UUID reflectionId) {
+        try (Connection c = dataSource.getConnection()) {
+            c.setAutoCommit(false);
+            setUserContext(c, userId);
+            try (PreparedStatement p = c.prepareStatement("""
+                delete from public.stories
+                 where id = (
+                    select story_id from public.reflections
+                     where id = ? and user_id = ?
+                 )
+                """)) {
+                p.setObject(1, reflectionId);
+                p.setObject(2, UUID.fromString(userId));
+                p.executeUpdate();
+            }
+            c.commit();
+        } catch (Exception e) {
+            throw new IllegalStateException("Tidak dapat menghapus cerita dan refleksi.", e);
+        }
+    }
+
     private void setUserContext(Connection c, String userId) throws Exception {
         try (Statement s = c.createStatement()) {
             s.execute("set local role authenticated");
