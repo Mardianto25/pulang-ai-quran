@@ -107,7 +107,7 @@ try:
                           (verse_id, source_type, source_name, edition, reference,
                            excerpt, license_info, verified)
                         values (%s,'QURAN_TEXT','QuranEnc.com / King Fahd Complex text package',
-                                'Hafs Uthmani text package','%s',%s,
+                                'Hafs Uthmani text package',%s,%s,
                                 'QuranEnc API documentation identifies the Hafs_20 package and Quran_text.csv; confirm the exact source package and notice before public release.',
                                 false)
                         on conflict do nothing
