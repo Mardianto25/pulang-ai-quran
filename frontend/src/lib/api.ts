@@ -29,6 +29,8 @@ export async function createReflection(story: string, accessToken: string): Prom
     body: JSON.stringify({ story }),
   });
   const payload = await response.json();
-  if (!response.ok) throw new Error(payload.message ?? "Belum berhasil membuat refleksi.");
+  if (!response.ok || !payload.success || !payload.data) {
+    throw new Error(payload.message ?? "Belum berhasil membuat refleksi.");
+  }
   return payload.data as ReflectionResult;
 }
