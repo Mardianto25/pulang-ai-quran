@@ -25,6 +25,22 @@ jobs:
       - name: Build Quarkus backend
         working-directory: backend
         run: mvn -B verify
+      - name: Verify Supabase database connectivity
+        working-directory: backend
+        run: |
+          java -jar target/quarkus-app/quarkus-run.jar > /tmp/pulang-api.log 2>&1 &
+          APP_PID=$!
+          trap 'kill $APP_PID 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://localhost:8080/api/v1/health/database > /tmp/db-health.json; then
+              cat /tmp/db-health.json
+              exit 0
+            fi
+            sleep 2
+          done
+          cat /tmp/pulang-api.log
+          echo "Supabase database connectivity check failed"
+          exit 1
   frontend:
     runs-on: ubuntu-latest
     steps:
