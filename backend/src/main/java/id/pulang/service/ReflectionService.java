@@ -47,10 +47,11 @@ public class ReflectionService {
             }
             verse = findCandidate(c, theme);
             if (verse == null) {
-                try (PreparedStatement update = c.prepareStatement(
-                        "update public.stories set status='NO_VERIFIED_VERSE' where id=?")) {
-                    update.setObject(1, storyId);
-                    update.executeUpdate();
+                // No verified verse means no reflection can be produced; do not retain the user's story.
+                try (PreparedStatement delete = c.prepareStatement(
+                        "delete from public.stories where id=?")) {
+                    delete.setObject(1, storyId);
+                    delete.executeUpdate();
                 }
                 c.commit();
                 return null;
