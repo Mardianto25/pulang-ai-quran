@@ -104,7 +104,7 @@ public class ReflectionService {
                 verse.tafsirSource(), verse.tafsirReference()));
     }
 
-    public void deleteReflection(String userId, UUID reflectionId) {
+    public boolean deleteReflection(String userId, UUID reflectionId) {
         try (Connection c = dataSource.getConnection()) {
             c.setAutoCommit(false);
             setUserContext(c, userId);
@@ -117,9 +117,10 @@ public class ReflectionService {
                 """)) {
                 p.setObject(1, reflectionId);
                 p.setObject(2, UUID.fromString(userId));
-                p.executeUpdate();
+                int deleted = p.executeUpdate();
+                c.commit();
+                return deleted > 0;
             }
-            c.commit();
         } catch (Exception e) {
             throw new IllegalStateException("Tidak dapat menghapus cerita dan refleksi.", e);
         }
