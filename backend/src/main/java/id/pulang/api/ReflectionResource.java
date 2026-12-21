@@ -24,6 +24,15 @@ public class ReflectionResource {
 
     public record StoryRequest(@NotBlank @Size(min = 10, max = 5000) String story) {}
     public record ApiResponse<T>(boolean success, T data, String code, String message) {}
+    public record AuthenticatedUser(String userId, String role) {}
+
+    @jakarta.ws.rs.GET
+    @Path("/me")
+    @RolesAllowed("authenticated")
+    public ApiResponse<AuthenticatedUser> me() {
+        return new ApiResponse<>(true,
+            new AuthenticatedUser(jwt.getSubject(), jwt.getClaim("role")), null, null);
+    }
 
     @POST
     @RolesAllowed("authenticated")
