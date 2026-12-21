@@ -84,6 +84,11 @@ try:
                           f"QuranEnc:{KEY}", VERSION))
                     verse_id = cur.fetchone()[0]
                     cur.execute("""
+                        delete from public.verse_sources
+                         where verse_id=%s and source_type='TRANSLATION'
+                           and source_name='QuranEnc.com' and reference=%s
+                    """, (verse_id, f"{sura}:{aya}"))
+                    cur.execute("""
                         insert into public.verse_sources
                           (verse_id, source_type, source_name, edition, reference,
                            excerpt, license_info, verified)
@@ -91,6 +96,12 @@ try:
                         on conflict do nothing
                     """, (verse_id, VERSION, f"{sura}:{aya}", translation,
                           "QuranEnc translation republication terms: verbatim only; attribute publisher/source; show version; update to latest."))
+                    cur.execute("""
+                        delete from public.verse_sources
+                         where verse_id=%s and source_type='QURAN_TEXT'
+                           and source_name='QuranEnc.com / King Fahd Complex text package'
+                           and reference=%s
+                    """, (verse_id, f"{sura}:{aya}"))
                     cur.execute("""
                         insert into public.verse_sources
                           (verse_id, source_type, source_name, edition, reference,
