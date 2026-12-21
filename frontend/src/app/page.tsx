@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { createReflection, ReflectionResult } from "@/lib/api";
 
@@ -12,6 +12,12 @@ export default function HomePage() {
   const [result, setResult] = useState<ReflectionResult | null>(null);
   const [signedIn, setSignedIn] = useState(false);
   const supabase = createClient();
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setSignedIn(Boolean(data.session)));
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => setSignedIn(Boolean(session)));
+    return () => listener.subscription.unsubscribe();
+  }, [supabase]);
 
   async function signIn(event: FormEvent) {
     event.preventDefault();
