@@ -41,7 +41,8 @@ public class ReflectionResource {
     @RolesAllowed("authenticated")
     public ApiResponse<Boolean> delete(@PathParam("reflectionId") String reflectionId) {
         try {
-            reflectionService.deleteReflection(jwt.getSubject(), java.util.UUID.fromString(reflectionId));
+            boolean deleted = reflectionService.deleteReflection(jwt.getSubject(), java.util.UUID.fromString(reflectionId));
+            if (!deleted) return new ApiResponse<>(false, false, "NOT_FOUND", "Cerita atau refleksi tidak ditemukan.");
             return new ApiResponse<>(true, true, null, null);
         } catch (IllegalArgumentException e) {
             return new ApiResponse<>(false, false, "INVALID_ID", "ID refleksi tidak valid.");
