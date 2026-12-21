@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { createReflection, deleteReflection, ReflectionResult } from "@/lib/api";
+import { createReflection, deleteReflection, verifyBackendSession, ReflectionResult } from "@/lib/api";
 
 export default function HomePage() {
   const [email, setEmail] = useState("");
@@ -42,6 +42,7 @@ export default function HomePage() {
         throw new Error("Silakan masuk menggunakan email terlebih dahulu.");
       }
       setSignedIn(true);
+      await verifyBackendSession(data.session.access_token);
       const reflection = await createReflection(story, data.session.access_token);
       setResult(reflection);
     } catch (error) {
