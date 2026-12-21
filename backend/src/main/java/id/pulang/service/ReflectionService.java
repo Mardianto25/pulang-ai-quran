@@ -31,6 +31,8 @@ public class ReflectionService {
                             String tafsirSource, String tafsirReference) {}
 
     public Result create(String userId, String story) {
+        // Avoid sending private story text to the AI provider when no eligible verified verse exists.
+        if (!hasEligibleVerse(userId)) return null;
         String theme = gemini.classifyTheme(story);
         UUID storyId = UUID.randomUUID();
         VerseCandidate verse;
@@ -124,6 +126,46 @@ public class ReflectionService {
             }
         } catch (Exception e) {
             throw new IllegalStateException("Tidak dapat menghapus cerita dan refleksi.", e);
+        }
+    }
+
+    private boolean hasEligibleVerse(String userId) {
+        try (Connection c = dataSource.getConnection()) {
+            c.setAutoCommit(false);
+            setUserContext(c, userId);
+            try (PreparedStatement p = c.prepareStatement("""
+                select exists (
+                    select 1
+                      from public.quran_verses q
+                     where q.is_verified = true
+                       and exists (
+                           select 1 from public.verse_sources ts
+                            where ts.verse_id = q.id
+                              and ts.source_type = 'TRANSLATION'
+                              and ts.verified = true
+                              and ts.source_name = q.translation_source
+                       )
+                       and exists (
+                           select 1 from public.verse_sources tf
+                            where tf.verse_id = q.id
+                              and tf.source_type = 'TAFSIR'
+                              and tf.verified = true
+                       )
+                       and exists (
+                           select 1 from public.verse_themes vt
+                            where vt.verse_id = q.id and vt.reviewed = true
+                       )
+                )
+                """)) {
+                try (ResultSet rs = p.executeQuery()) {
+                    rs.next();
+                    boolean eligible = rs.getBoolean(1);
+                    c.rollback();
+                    return eligible;
+                }
+            }
+        } catch (Exception e) {
+            throw new IllegalStateException("Tidak dapat memeriksa koleksi ayat terverifikasi.", e);
         }
     }
 
