@@ -1,0 +1,34 @@
+# PULANG Quran dataset manifest
+# Copy this file per approved dataset release. Do not mark records verified
+# until source provenance, redistribution rights, and content accuracy are reviewed.
+
+dataset:
+  id: "replace-with-stable-dataset-id"
+  version: "replace-with-source-version-or-release-date"
+  provider: "replace-with-publisher-or-author"
+  source_url: "https://replace-with-official-source"
+  retrieved_at: "YYYY-MM-DD"
+  license:
+    name: "REQUIRED: exact license name"
+    url: "REQUIRED: license URL or written permission record"
+    redistribution_allowed: false
+    attribution_required: true
+    attribution_text: "REQUIRED: exact attribution"
+  content:
+    arabic_script: "uthmani-or-indopak"
+    translation_language: "id"
+    translation_edition: "REQUIRED: exact edition"
+    tafsir_edition: "REQUIRED: exact edition and references"
+  review:
+    arabic_text_reviewer: "REQUIRED: reviewer identity/role"
+    translation_reviewer: "REQUIRED: reviewer identity/role"
+    tafsir_reviewer: "REQUIRED: reviewer identity/role"
+    reviewed_at: "YYYY-MM-DD"
+    approval_reference: "REQUIRED: internal review record"
+  import:
+    status: "NOT_APPROVED"
+    approved_by: null
+    approved_at: null
+
+# Import must be blocked unless all required fields are completed,
+# redistribution_allowed is explicitly true, and review status is approved.
