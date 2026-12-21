@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { createReflection, ReflectionResult } from "@/lib/api";
+import { createReflection, deleteReflection, ReflectionResult } from "@/lib/api";
 
 export default function HomePage() {
   const [email, setEmail] = useState("");
@@ -46,6 +46,24 @@ export default function HomePage() {
       setResult(reflection);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Terjadi kesalahan.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function removeReflection() {
+    if (!result || !window.confirm("Hapus cerita dan refleksi ini secara permanen?")) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      const { data, error } = await supabase.auth.getSession();
+      if (error || !data.session) throw new Error("Sesi login sudah berakhir. Silakan masuk kembali.");
+      await deleteReflection(result.reflectionId, data.session.access_token);
+      setResult(null);
+      setStory("");
+      setMessage("Cerita dan refleksi berhasil dihapus.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Cerita belum berhasil dihapus.");
     } finally {
       setBusy(false);
     }
@@ -99,6 +117,7 @@ export default function HomePage() {
         <p>{result.content}</p>
         <div className="question"><strong>Mari renungkan</strong><p>{result.reflectionQuestion}</p></div>
         <p className="muted small">Bacalah ayat ini melalui mushaf dan periksa sumber terjemahan/tafsir yang tercantum. PULANG bukan pengganti ulama atau tafsir.</p>
+        <button className="danger" onClick={removeReflection} disabled={busy}>Hapus cerita dan refleksi</button>
       </section>}
       <footer>Tujuan kami bukan membuatmu terus menggunakan AI, tetapi menemanimu kembali membuka mushaf.</footer>
     </main>
