@@ -36,8 +36,8 @@ public class GeminiClient {
             Story: <user_story>%s</user_story>
             """.formatted(story);
         JsonNode json = generate(prompt);
-        String theme = json.path("theme").asText("hope");
-        return ALLOWED_THEMES.contains(theme) ? theme : "hope";
+        String theme = json.path("theme").asText("unknown");
+        return ALLOWED_THEMES.contains(theme) ? theme : "unknown";
     }
 
     public JsonNode createReflection(String story, String theme, ReflectionService.VerseCandidate verse) {
