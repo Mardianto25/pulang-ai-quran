@@ -24,6 +24,7 @@ button{border:0;border-radius:12px;background:var(--green);color:white;padding:1
 button:disabled{opacity:.55;cursor:not-allowed}
 .panel-head,.form-foot{display:flex;justify-content:space-between;align-items:center;gap:14px}
 .ghost{background:transparent;color:var(--green);padding:8px}
+.danger{background:#8b3e36;margin-top:12px}
 .notice{background:#f0eadc;border-radius:12px;padding:14px;margin-top:18px;font-size:14px}
 .result{margin-top:24px;line-height:1.8}
 .verse{background:#f8f6f0;border-radius:16px;padding:24px;margin:22px 0}
