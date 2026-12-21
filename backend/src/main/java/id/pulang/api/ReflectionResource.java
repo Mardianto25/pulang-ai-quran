@@ -1,0 +1,35 @@
+package id.pulang.api;
+
+import id.pulang.service.ReflectionService;
+import jakarta.annotation.security.RolesAllowed;
+import jakarta.inject.Inject;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Size;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.MediaType;
+import org.eclipse.microprofile.jwt.JsonWebToken;
+
+@Path("/api/v1/reflections")
+@Consumes(MediaType.APPLICATION_JSON)
+@Produces(MediaType.APPLICATION_JSON)
+public class ReflectionResource {
+    @Inject ReflectionService reflectionService;
+    @Inject JsonWebToken jwt;
+
+    public record StoryRequest(@Size(min = 10, max = 5000) String story) {}
+    public record ApiResponse<T>(boolean success, T data, String code, String message) {}
+
+    @POST
+    @RolesAllowed("authenticated")
+    public ApiResponse<?> create(@Valid StoryRequest request) {
+        var result = reflectionService.create(jwt.getSubject(), request.story());
+        if (result == null) {
+            return new ApiResponse<>(false, null, "NO_VERIFIED_VERSE",
+                "Belum ada ayat dan sumber terverifikasi yang cukup relevan. Silakan coba kembali setelah koleksi ditinjau.");
+        }
+        return new ApiResponse<>(true, result, null, null);
+    }
+}
