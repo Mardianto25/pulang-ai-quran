@@ -112,7 +112,9 @@ export default function HomePage() {
         <div className="verse">
           <p className="arabic" dir="rtl" lang="ar">{result.verse.arabicText}</p>
           <p>{result.verse.translation}</p>
-          <small>QS. {result.verse.surahName} {result.verse.surahNumber}:{result.verse.verseStart}{result.verse.verseEnd !== result.verse.verseStart ? `–${result.verse.verseEnd}` : ""}</small>
+          <small className="source-line">QS. {result.verse.surahName} {result.verse.surahNumber}:{result.verse.verseStart}{result.verse.verseEnd !== result.verse.verseStart ? `–${result.verse.verseEnd}` : ""}</small>
+          <small className="source-line">Sumber terjemahan: {result.verse.translationSource}</small>
+          {result.verse.tafsirSource && <small className="source-line">Sumber tafsir: {result.verse.tafsirSource}{result.verse.tafsirReference ? ` — ${result.verse.tafsirReference}` : ""}</small>}
         </div>
         <p>{result.content}</p>
         <div className="question"><strong>Mari renungkan</strong><p>{result.reflectionQuestion}</p></div>
