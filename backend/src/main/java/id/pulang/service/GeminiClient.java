@@ -64,7 +64,7 @@ public class GeminiClient {
     private JsonNode generate(String prompt) {
         try {
             String endpoint = "https://generativelanguage.googleapis.com/v1beta/models/" + model +
-                ":generateContent?key=" + apiKey;
+                ":generateContent";
             String body = mapper.writeValueAsString(Map.of(
                 "contents", List.of(Map.of("parts", List.of(Map.of("text", prompt)))),
                 "generationConfig", Map.of("temperature", 0.2, "responseMimeType", "application/json")
@@ -72,6 +72,7 @@ public class GeminiClient {
             HttpRequest request = HttpRequest.newBuilder(URI.create(endpoint))
                 .timeout(Duration.ofSeconds(45))
                 .header("Content-Type", "application/json")
+                .header("x-goog-api-key", apiKey)
                 .POST(HttpRequest.BodyPublishers.ofString(body))
                 .build();
             HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
