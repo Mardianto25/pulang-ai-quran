@@ -123,13 +123,15 @@ public class ReflectionService {
               from public.quran_verses q
               join public.verse_themes vt on vt.verse_id=q.id and vt.reviewed=true
               join public.themes t on t.id=vt.theme_id
-              left join lateral (
+              join lateral (
                 select source_name, reference, excerpt
                   from public.verse_sources
                  where verse_id=q.id and source_type='TAFSIR' and verified=true
                  order by created_at desc limit 1
               ) vs on true
              where q.is_verified=true and t.code=?
+               and exists (select 1 from public.verse_sources ts
+                            where ts.verse_id=q.id and ts.source_type='TRANSLATION' and ts.verified=true)
              order by q.surah_number, q.verse_number
              limit 1
             """)) {
