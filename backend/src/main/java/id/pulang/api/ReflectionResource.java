@@ -5,6 +5,7 @@ import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
@@ -19,7 +20,7 @@ public class ReflectionResource {
     @Inject ReflectionService reflectionService;
     @Inject JsonWebToken jwt;
 
-    public record StoryRequest(@Size(min = 10, max = 5000) String story) {}
+    public record StoryRequest(@NotBlank @Size(min = 10, max = 5000) String story) {}
     public record ApiResponse<T>(boolean success, T data, String code, String message) {}
 
     @POST
