@@ -11,6 +11,7 @@ import java.util.Map;
 @Produces(MediaType.APPLICATION_JSON)
 public class HealthResource {
     @GET
+    @PermitAll
     public Map<String, String> health() {
         return Map.of("status", "UP", "service", "pulang-api");
     }
