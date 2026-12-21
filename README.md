@@ -17,3 +17,13 @@ PULANG helps people take a gentle first step back to the Qur'an through personal
 
 ## Local development
 See `docs/SETUP.md` for setup and environment variables.
+
+## MVP scope
+- Supabase email OTP sign-in in the web client.
+- Quarkus verifies Supabase JWTs using the project's JWKS endpoint.
+- Story submission and theme classification through Gemini.
+- Verified verse retrieval from Postgres; no verified data means no recommendation.
+- Reflection persistence and owner-scoped RLS.
+
+## Important
+The initial schema deliberately does not seed Qur'anic verses. Populate `quran_verses`, `verse_sources`, and `verse_themes` only from licensed, independently verified sources. See `docs/PRODUCT_PRINCIPLES.md` and `docs/SETUP.md`.
