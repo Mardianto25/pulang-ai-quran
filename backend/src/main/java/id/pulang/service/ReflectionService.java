@@ -131,7 +131,8 @@ public class ReflectionService {
               ) vs on true
              where q.is_verified=true and t.code=?
                and exists (select 1 from public.verse_sources ts
-                            where ts.verse_id=q.id and ts.source_type='TRANSLATION' and ts.verified=true)
+                            where ts.verse_id=q.id and ts.source_type='TRANSLATION' and ts.verified=true
+                              and ts.source_name=q.translation_source)
              order by q.surah_number, q.verse_number
              limit 1
             """)) {
