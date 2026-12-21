@@ -1,0 +1,36 @@
+name: Import Quran dataset (review pending)
+
+on:
+  workflow_dispatch:
+    inputs:
+      translation_key:
+        description: "Exact Indonesian translation key from QuranEnc /api/v1/translations/list/id"
+        required: true
+        type: string
+      translation_version:
+        description: "Exact version returned by QuranEnc translation list"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_DB_JDBC_URL: ${{ vars.SUPABASE_DB_JDBC_URL }}
+      SUPABASE_DB_USERNAME: ${{ vars.SUPABASE_DB_USERNAME }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      QURANENC_TRANSLATION_KEY: ${{ inputs.translation_key }}
+      QURANENC_TRANSLATION_VERSION: ${{ inputs.translation_version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Import dataset as pending review
+        run: |
+          python3 scripts/import_quranenc.py
