@@ -30,6 +30,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .verse{background:#f8f6f0;border-radius:16px;padding:24px;margin:22px 0}
 .arabic{font-family:serif;font-size:32px;line-height:2;text-align:center}
 .verse small{color:var(--muted)}
+.source-line{display:block;margin-top:5px}
 .question{border-left:3px solid #b18b52;padding:8px 16px;margin:22px 0;background:#faf8f2}
 .small{font-size:12px}
 footer{text-align:center;color:var(--muted);font-size:12px;line-height:1.8;margin:44px auto 0;max-width:430px}
