@@ -139,6 +139,10 @@ drop policy if exists stories_select_own on public.stories;
 create policy stories_select_own on public.stories for select to authenticated using ((select auth.uid()) = user_id);
 drop policy if exists stories_insert_own on public.stories;
 create policy stories_insert_own on public.stories for insert to authenticated with check ((select auth.uid()) = user_id);
+drop policy if exists stories_update_own on public.stories;
+create policy stories_update_own on public.stories for update to authenticated
+using ((select auth.uid()) = user_id)
+with check ((select auth.uid()) = user_id);
 drop policy if exists stories_delete_own on public.stories;
 create policy stories_delete_own on public.stories for delete to authenticated using ((select auth.uid()) = user_id);
 
@@ -153,6 +157,10 @@ drop policy if exists reflection_verses_select_own on public.reflection_verses;
 create policy reflection_verses_select_own on public.reflection_verses for select to authenticated
 using (exists (select 1 from public.reflections r where r.id = reflection_id and r.user_id = (select auth.uid())));
 
+drop policy if exists reflection_verses_insert_own on public.reflection_verses;
+create policy reflection_verses_insert_own on public.reflection_verses for insert to authenticated
+with check (exists (select 1 from public.reflections r where r.id = reflection_id and r.user_id = (select auth.uid())));
+
 drop policy if exists journeys_select_own on public.journeys;
 create policy journeys_select_own on public.journeys for select to authenticated using ((select auth.uid()) = user_id);
 drop policy if exists journeys_insert_own on public.journeys;
@@ -161,4 +169,6 @@ drop policy if exists journeys_delete_own on public.journeys;
 create policy journeys_delete_own on public.journeys for delete to authenticated using ((select auth.uid()) = user_id);
 
 grant select on public.themes, public.quran_verses, public.verse_sources, public.verse_themes to anon, authenticated;
-grant select, insert, delete on public.stories, public.reflections, public.reflection_verses, public.journeys to authenticated;
+grant select, insert, update, delete on public.stories to authenticated;
+grant select, insert, delete on public.reflections, public.journeys to authenticated;
+grant select, insert on public.reflection_verses to authenticated;
