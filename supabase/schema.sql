@@ -95,6 +95,14 @@ create index if not exists idx_journeys_user_date
   on public.journeys(user_id, activity_date desc);
 create index if not exists idx_verse_sources_verified
   on public.verse_sources(verse_id, verified);
+create index if not exists idx_journeys_reflection
+  on public.journeys(reflection_id);
+create index if not exists idx_reflection_verses_verse
+  on public.reflection_verses(verse_id);
+create index if not exists idx_reflections_theme
+  on public.reflections(theme_code);
+create index if not exists idx_verse_themes_theme
+  on public.verse_themes(theme_id);
 
 -- Themes are public reference data. No ayat are seeded here.
 insert into public.themes(code, name, description) values
