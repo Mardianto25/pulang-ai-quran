@@ -1,0 +1,12 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: src/main/docker/Dockerfile.jvm
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    environment:
+      QUARKUS_HTTP_HOST: 0.0.0.0
+    profiles: ["backend"]
