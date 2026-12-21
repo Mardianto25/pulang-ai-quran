@@ -24,7 +24,7 @@ jobs:
           cache: maven
       - name: Build Quarkus backend
         working-directory: backend
-        run: mvn -B verify
+        run: mvn -B clean verify quarkus:build
       - name: Verify Supabase database connectivity
         working-directory: backend
         run: |
