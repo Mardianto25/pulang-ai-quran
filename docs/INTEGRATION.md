@@ -16,6 +16,7 @@ This assumes the configured database login can `SET ROLE authenticated` (normall
 
 ## API
 - `GET /api/v1/health` — public liveness check.
+- `GET /api/v1/reflections/me` — verifies the Supabase JWT and returns the authenticated user ID.
 - `POST /api/v1/reflections` — authenticated story-to-reflection flow.
 - `DELETE /api/v1/reflections/{reflectionId}` — deletes the signed-in user's story and its reflection under RLS.
 
