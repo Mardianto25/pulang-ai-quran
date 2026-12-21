@@ -31,6 +31,7 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+      - name: Install importer dependency
+        run: python3 -m pip install --disable-pip-version-check psycopg2-binary
       - name: Import dataset as pending review
-        run: |
-          python3 scripts/import_quranenc.py
+        run: python3 scripts/import_quranenc.py
