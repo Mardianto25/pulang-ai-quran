@@ -17,6 +17,7 @@ This assumes the configured database login can `SET ROLE authenticated` (normall
 ## API
 - `GET /api/v1/health` — public liveness check.
 - `POST /api/v1/reflections` — authenticated story-to-reflection flow.
+- `DELETE /api/v1/reflections/{reflectionId}` — deletes the signed-in user's story and its reflection under RLS.
 
 The reflection endpoint intentionally returns `NO_VERIFIED_VERSE` until reviewed Qur'anic data is loaded. It must not invent a verse to fill an empty result.
 
