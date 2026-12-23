@@ -1,36 +1,82 @@
-# QuranEnc Indonesian translation intake
+# Quran dataset intake and source policy
 
-This importer retrieves all 114 surahs from QuranEnc and stores records as **pending review**.
+## Current database state
+- Indonesian translation: QuranEnc, key `indonesian_sabiq`, version `1.1.3`.
+- 6,236 ayat imported as pending review.
+- Arabic payload currently came from the QuranEnc surah API response field `arabic_text`. Its exact underlying source package/provenance is not yet independently established.
+- No tafsir edition is approved or imported.
+- No verse, source, or theme mapping is marked verified.
 
-## Source and usage terms
-- QuranEnc API: https://quranenc.com/id/home/api/terms
-- QuranEnc republication terms: https://quranenc.com/id/home/about/terms_and_policies
-- Tanzil Quran text license (if importing Tanzil text separately): https://tanzil.net/docs/Text_License
+## Translation source: QuranEnc
+- API documentation: https://quranenc.com/en/home/api/
+- Terms: https://quranenc.com/id/home/api/terms
+- Live Indonesian catalog: https://quranenc.com/api/v1/translations/list/id?localization=id
 
-QuranEnc allows translation republication subject to its terms: no modification/addition/deletion, clear publisher/source attribution, version display, notifying the source of translation notes, and updating to the latest source version. The importer now checks the exact key/version against QuranEnc's live Indonesian translation catalog before making database changes. It also checks each surah's expected ayah count, sequential numbering, duplicate coordinates, non-empty Arabic/translation fields, and the 6,236-ayah total.
+QuranEnc's API documentation describes the translation catalog and per-surah translation endpoint. Its republication terms require verbatim content (no modification/addition/deletion), clear publisher/source attribution, version display, notifying QuranEnc about translation notes, and updating to the latest issued version. The importer checks the requested key/version against the live catalog before import.
 
-## Find the Indonesian translation key
-Open:
-`https://quranenc.com/api/v1/translations/list/id?localization=id`
-Choose the intended Indonesian translation entry and copy its exact `key` and `version`. Do not guess either value.
+Required display attribution:
+`Sumber terjemahan: QuranEnc.com — Indonesian Sabiq, versi 1.1.3.`
+Do not silently edit the translation content. Any application commentary must be stored separately from the source translation.
 
-## Run through GitHub
-1. Open repository → Actions.
-2. Select **Import Quran dataset (review pending)**.
-3. Click **Run workflow**.
-4. Enter the exact translation key and version.
-5. Run and inspect the summary.
+## Arabic Quran text: preferred canonical source
+Tanzil Project publishes Uthmani Quran text under Creative Commons Attribution 3.0:
+- License and mandatory notice: https://tanzil.net/docs/Text_License
+- Download page and terms: https://tanzil.net/pub/download/index.php
+- Updates: https://tanzil.net/updates/
 
-The workflow uses existing GitHub secrets/variables:
-- `SUPABASE_DB_JDBC_URL`
-- `SUPABASE_DB_USERNAME`
-- `SUPABASE_DB_PASSWORD`
+Tanzil terms allow verbatim copying/distribution, prohibit changing the text, require clearly identifying Tanzil Project and linking to tanzil.net, and require reproducing the copyright notice in copies/derivative files containing a substantial portion.
 
-## Safety and review
-- Every imported verse remains `is_verified=false`.
-- Every translation/Quran-text source row remains `verified=false`.
-- The Arabic `arabic_text` field returned by the QuranEnc surah endpoint is tracked separately with provenance marked pending review; do not describe it as a verified King Fahd package until independently confirmed.
-- No tafsir is invented or generated.
-- No theme mapping is assigned automatically.
-- Reflection endpoint continues returning `NO_VERIFIED_VERSE` until a qualified review approves the Arabic text, translation edition, tafsir references, and theme mappings.
-- Do not publicly release a translation until its exact publisher, edition, and terms are recorded in the dataset manifest.
+Required notice (preserve verbatim from Tanzil's current license page):
+```text
+Tanzil Quran Text
+Copyright (C) 2007-2021 Tanzil Project
+License: Creative Commons Attribution 3.0
+
+This copy of the Quran text is carefully produced, highly
+verified and continuously monitored by a group of specialists
+in Tanzil Project.
+
+TERMS OF USE:
+- Permission is granted to copy and distribute verbatim copies
+  of this text, but CHANGING IT IS NOT ALLOWED.
+- This Quran text can be used in any website or application,
+  provided that its source (Tanzil Project) is clearly indicated,
+  and a link is made to tanzil.net to enable users to keep
+  track of changes.
+- This copyright notice shall be included in all verbatim copies
+  of the text, and shall be reproduced appropriately in all files
+  derived from or containing substantial portion of this text.
+
+Please check updates at: http://tanzil.net/updates/
+```
+
+Before importing Tanzil text:
+1. Download the Uthmani edition from Tanzil's official download page and accept/read its terms there.
+2. Preserve the downloaded original file unchanged and record its SHA-256 checksum, download date, selected text options, and source URL.
+3. Validate 114 surahs and 6,236 sequential ayah coordinates.
+4. Compare the downloaded text byte-for-byte/codepoint-for-codepoint with the stored Arabic payload after parsing only the file's record separators. Do not normalize Arabic Unicode, remove marks, or rewrite characters.
+5. Quarantine any mismatch for qualified review. Do not silently overwrite the current Arabic text.
+6. Only after a successful source match, update source metadata to Tanzil and record the exact edition/release and checksum. Keep the row unverified until the required human review is complete.
+
+The current Arabic rows must not be described as Tanzil-derived until that comparison has been performed.
+
+## Tafsir source gate
+No tafsir content is currently approved. Do not scrape or import tafsir from an arbitrary website/GitHub repository.
+
+A tafsir dataset can be accepted only when all of these are recorded:
+- publisher/author and exact tafsir title/edition;
+- official source URL and stable ayah/page/volume reference;
+- explicit license or written permission allowing storage and redistribution in this application/database;
+- exact attribution text and any required notices;
+- checksum and retrieval date for the source package;
+- qualified reviewer and review evidence.
+
+A public website or downloadable file does not automatically grant redistribution rights. Do not paraphrase tafsir with an LLM and label it as a source. Until an approved tafsir edition exists, the backend must keep reflection generation fail-closed.
+
+## Review gates
+- Arabic text: provenance, exact edition, integrity comparison, and qualified review.
+- Translation: live key/version, verbatim content, attribution, and qualified review.
+- Tafsir: rights, exact references, attribution, and qualified review.
+- Themes: each verse-theme mapping reviewed individually.
+
+The importer leaves all records pending review. Never set `is_verified=true`, `verse_sources.verified=true`, or `verse_themes.reviewed=true` merely because automated checks pass.
