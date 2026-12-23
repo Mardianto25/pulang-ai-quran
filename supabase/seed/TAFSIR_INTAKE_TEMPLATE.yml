@@ -1,0 +1,24 @@
+# Fill only from an official publisher/source. Do not guess or infer fields.
+source:
+  publisher: "REQUIRED"
+  author: "REQUIRED"
+  title: "REQUIRED exact tafsir title"
+  edition: "REQUIRED"
+  language: "REQUIRED"
+  source_url: "REQUIRED official URL"
+  retrieved_at: "YYYY-MM-DD"
+  checksum_sha256: "REQUIRED"
+rights:
+  license_name: "REQUIRED exact license or written permission"
+  license_url_or_permission_record: "REQUIRED"
+  redistribution_allowed: false
+  attribution_text: "REQUIRED exact attribution"
+  restrictions: "REQUIRED"
+references:
+  format: "REQUIRED volume/page/ayah mapping format"
+  stable_ayah_reference: true
+review:
+  qualified_reviewer_role: "REQUIRED"
+  reviewed_at: "YYYY-MM-DD"
+  approval_record: "REQUIRED"
+status: "NOT_APPROVED"
