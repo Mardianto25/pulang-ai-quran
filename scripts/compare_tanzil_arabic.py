@@ -14,11 +14,12 @@ SOURCE = "https://tanzil.net/pub/download/index.php?quranType=uthmani&outType=tx
 BASMALA = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ"
 
 def without_leading_basmala(text, surah):
-    if surah == 1:
+    if surah in (1, 9):
         return text
-    candidate = text.strip()
-    if candidate.startswith(BASMALA):
-        return candidate[len(BASMALA):].strip()
+    words = text.strip().split()
+    expected = strip_marks(BASMALA).split()
+    if len(words) >= 4 and [strip_marks(w) for w in words[:4]] == expected:
+        return " ".join(words[4:])
     return text
 
 def strip_marks(text):
@@ -100,11 +101,11 @@ counts = {}
 for row in results:
     counts[row[2]] = counts.get(row[2], 0) + 1
 with open("tanzil-comparison-summary.txt", "w", encoding="utf-8") as f:
-    f.write("READ-ONLY TANZIL COMPARISON\\n")
-    f.write(f"Source URL: {SOURCE}\\n")
-    f.write(f"Source SHA-256: {source_sha256}\\n")
-    f.write(f"Tanzil rows: {len(tanzil)}\\nDatabase rows: {len(database)}\\n")
+    f.write("READ-ONLY TANZIL COMPARISON\n")
+    f.write(f"Source URL: {SOURCE}\n")
+    f.write(f"Source SHA-256: {source_sha256}\n")
+    f.write(f"Tanzil rows: {len(tanzil)}\nDatabase rows: {len(database)}\n")
     for status, count in sorted(counts.items()):
-        f.write(f"{status}: {count}\\n")
-    f.write("\\nNo database rows were modified.\\n")
-print("\\n".join([f"source_sha256={source_sha256}", f"tanzil_rows={len(tanzil)}", f"database_rows={len(database)}"] + [f"{k}={v}" for k,v in sorted(counts.items())]))
+        f.write(f"{status}: {count}\n")
+    f.write("\nNo database rows were modified.\n")
+print("\n".join([f"source_sha256={source_sha256}", f"tanzil_rows={len(tanzil)}", f"database_rows={len(database)}"] + [f"{k}={v}" for k,v in sorted(counts.items())]))
