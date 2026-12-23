@@ -1,0 +1,33 @@
+name: Import Tanzil Arabic text
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: "Type IMPORT_TANZIL to replace only arabic_text in Supabase"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  import:
+    if: inputs.confirm == 'IMPORT_TANZIL'
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_DB_JDBC_URL: ${{ vars.SUPABASE_DB_JDBC_URL }}
+      SUPABASE_DB_USERNAME: ${{ vars.SUPABASE_DB_USERNAME }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL driver
+        run: python3 -m pip install --disable-pip-version-check psycopg2-binary
+      - name: Validate and import Tanzil Arabic text
+        run: python3 scripts/import_tanzil_arabic.py
+      - name: Upload pre-import Arabic backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: pulang-arabic-before-tanzil
+          path: tanzil-arabic-before.csv
+          retention-days: 30
