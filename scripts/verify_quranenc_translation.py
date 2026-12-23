@@ -5,6 +5,9 @@ import json
 import os
 import urllib.parse
 import urllib.request
+import urllib.error
+import time
+import random
 
 import psycopg2
 
@@ -23,10 +26,42 @@ EXPECTED_AYAH_COUNTS = [
 ]
 assert len(EXPECTED_AYAH_COUNTS) == 114 and sum(EXPECTED_AYAH_COUNTS) == EXPECTED_TOTAL
 
-def get_json(path):
-    req = urllib.request.Request(BASE + path, headers={"User-Agent":"PULANG-QuranEnc-Auditor/1.0"})
-    with urllib.request.urlopen(req, timeout=60) as response:
-        return json.loads(response.read().decode("utf-8"))
+def get_json(path, attempts=6):
+    """Fetch QuranEnc data with bounded retries for transient network/API errors."""
+    url = BASE + path
+    for attempt in range(1, attempts + 1):
+        req = urllib.request.Request(
+            url,
+            headers={"User-Agent": "PULANG-QuranEnc-Auditor/1.0", "Accept": "application/json"},
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=60) as response:
+                return json.loads(response.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            retryable = exc.code in (408, 425, 429, 500, 502, 503, 504)
+            if not retryable or attempt == attempts:
+                raise
+            retry_after = exc.headers.get("Retry-After")
+            try:
+                delay = min(float(retry_after), 60) if retry_after else min(2 ** (attempt - 1), 30)
+            except (TypeError, ValueError):
+                delay = min(2 ** (attempt - 1), 30)
+            delay += random.uniform(0, 1)
+            print(f"QURANENC_RETRY status={exc.code} attempt={attempt}/{attempts} wait={delay:.1f}s url={url}", flush=True)
+            time.sleep(delay)
+        except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
+            if attempt == attempts:
+                raise
+            delay = min(2 ** (attempt - 1), 30) + random.uniform(0, 1)
+            print(f"QURANENC_RETRY error={type(exc).__name__} attempt={attempt}/{attempts} wait={delay:.1f}s url={url}", flush=True)
+            time.sleep(delay)
+
+
+def write_report(rows):
+    with open("quranenc-translation-audit.csv", "w", newline="", encoding="utf-8-sig") as f:
+        w = csv.writer(f)
+        w.writerow(["surah_number", "verse_number", "issue", "expected", "actual"])
+        w.writerows(rows)
 
 def issue(issues, key, code, expected="", actual=""):
     issues.append((key[0], key[1], code, str(expected), str(actual)))
@@ -41,8 +76,16 @@ if len(matches) != 1:
 # Fetch authoritative API translation, preserving text exactly as returned.
 api_rows = {}
 for surah, expected_count in enumerate(EXPECTED_AYAH_COUNTS, 1):
-    payload = get_json(f"/translation/sura/{urllib.parse.quote(KEY, safe='')}/{surah}")
+    try:
+        payload = get_json(f"/translation/sura/{urllib.parse.quote(KEY, safe='')}/{surah}")
+    except Exception as exc:
+        write_report([(surah, "", "QURANENC_API_FETCH_FAILED",
+                       "HTTP/API response after retries", f"{type(exc).__name__}: {exc}")])
+        print(f"API_FETCH_FAILED surah={surah} error={type(exc).__name__}: {exc}", flush=True)
+        raise
     rows = payload.get("result", [])
+    print(f"QURANENC_SURAH_FETCHED surah={surah}/114 ayat={len(rows)}", flush=True)
+    time.sleep(0.25)
     if len(rows) != expected_count:
         raise RuntimeError(f"Surah {surah}: expected {expected_count} ayat, API returned {len(rows)}")
     for expected_ayah, row in enumerate(rows, 1):
@@ -131,10 +174,7 @@ for key in sorted(api_keys | db_keys):
         if "quranenc" not in lic or "verbatim" not in lic or "version" not in lic:
             issue(issues,key,"SOURCE_TERMS_METADATA_INCOMPLETE","QuranEnc + verbatim + version",src["license_info"])
 
-with open("quranenc-translation-audit.csv","w",newline="",encoding="utf-8-sig") as f:
-    w=csv.writer(f)
-    w.writerow(["surah_number","verse_number","issue","expected","actual"])
-    w.writerows(issues)
+write_report(issues)
 
 matched=sum(1 for k in api_keys & db_keys if db[k]["translation"]==api_rows[k])
 print(f"AUDIT_SUMMARY source_rows={len(api_rows)} database_coordinates={len(db)} exact_translation_matches={matched} issues={len(issues)} edition={KEY}@{VERSION}")
