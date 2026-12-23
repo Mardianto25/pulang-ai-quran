@@ -9,7 +9,9 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     env:
+      PYTHONUNBUFFERED: "1"
       SUPABASE_DB_JDBC_URL: ${{ vars.SUPABASE_DB_JDBC_URL }}
       SUPABASE_DB_USERNAME: ${{ vars.SUPABASE_DB_USERNAME }}
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
