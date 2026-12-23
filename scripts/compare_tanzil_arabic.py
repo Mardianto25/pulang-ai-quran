@@ -45,7 +45,7 @@ source_sha256 = hashlib.sha256(source_bytes).hexdigest()
 source_text = source_bytes.decode("utf-8-sig")
 tanzil = {}
 for line_no, line in enumerate(source_text.splitlines(), 1):
-    if not line.strip():
+    if not line.strip() or line.lstrip().startswith("#"):
         continue
     parts = line.split("|", 2)
     if len(parts) != 3:
