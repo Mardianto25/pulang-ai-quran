@@ -46,22 +46,67 @@ def get_json(path):
     with urllib.request.urlopen(req, timeout=45) as response:
         return json.loads(response.read().decode("utf-8"))
 
-names = get_json("/translations/sowar_names?iso_code=id")
+# Fail closed if the requested translation key/version is not present in
+# QuranEnc's live catalog.
+catalog = get_json("/translations/list/id?localization=id")
+translations = catalog.get("translations", []) if isinstance(catalog, dict) else catalog
+matches = [item for item in translations
+           if item.get("key") == KEY and str(item.get("version")) == VERSION]
+if len(matches) != 1:
+    available = [(item.get("key"), item.get("version")) for item in translations
+                 if item.get("key") == KEY]
+    raise RuntimeError(
+        f"Requested QuranEnc edition {KEY}@{VERSION} not found exactly once; "
+        f"catalog entries for key: {available}"
+    )
+edition = matches[0]
+print(json.dumps({"catalog_validation":"PASS","key":KEY,"version":VERSION,
+                  "title":edition.get("title"),"last_update":edition.get("last_update")}))
+
+names_payload = get_json("/translations/sowar_names?iso_code=id")
+names = names_payload.get("result", names_payload) if isinstance(names_payload, dict) else names_payload
+if isinstance(names, list):
+    names = {str(item.get("sura") or item.get("id")): item.get("name") for item in names}
+if not isinstance(names, dict):
+    raise RuntimeError("Unexpected QuranEnc surah-name response format")
+
+# Canonical ayah count per surah; total must be exactly 6,236.
+EXPECTED_AYAH_COUNTS = [
+    7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,
+    112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,
+    89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,
+    12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,
+    30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6
+]
+assert len(EXPECTED_AYAH_COUNTS) == 114
+assert sum(EXPECTED_AYAH_COUNTS) == 6236
+
 conn = psycopg2.connect(**conn_kwargs)
 inserted = 0
+seen = set()
 try:
     with conn:
         with conn.cursor() as cur:
             for surah in range(1, 115):
                 payload = get_json(f"/translation/sura/{quote(KEY, safe='')}/{surah}")
                 rows = payload.get("result", [])
-                if not rows:
-                    raise RuntimeError(f"QuranEnc returned no verses for surah {surah}")
-                for row in rows:
+                if len(rows) != EXPECTED_AYAH_COUNTS[surah - 1]:
+                    raise RuntimeError(
+                        f"Surah {surah}: expected {EXPECTED_AYAH_COUNTS[surah - 1]} "
+                        f"verses, received {len(rows)}"
+                    )
+                for expected_aya, row in enumerate(rows, start=1):
                     sura = int(row["sura"])
                     aya = int(row["aya"])
-                    if sura != surah or aya < 1:
-                        raise RuntimeError(f"Invalid verse coordinates: {row}")
+                    if sura != surah or aya != expected_aya:
+                        raise RuntimeError(
+                            f"Unexpected/missing/duplicate coordinates in surah {surah}: "
+                            f"expected {surah}:{expected_aya}, got {sura}:{aya}"
+                        )
+                    coordinate = (sura, aya)
+                    if coordinate in seen:
+                        raise RuntimeError(f"Duplicate verse coordinate: {sura}:{aya}")
+                    seen.add(coordinate)
                     arabic = row["arabic_text"]
                     translation = row["translation"]
                     if not arabic or not translation:
@@ -99,22 +144,26 @@ try:
                     cur.execute("""
                         delete from public.verse_sources
                          where verse_id=%s and source_type='QURAN_TEXT'
-                           and source_name='QuranEnc.com / King Fahd Complex text package'
+                           and source_name='QuranEnc API arabic_text field (provenance pending)'
                            and reference=%s
                     """, (verse_id, f"{sura}:{aya}"))
                     cur.execute("""
                         insert into public.verse_sources
                           (verse_id, source_type, source_name, edition, reference,
                            excerpt, license_info, verified)
-                        values (%s,'QURAN_TEXT','QuranEnc.com / King Fahd Complex text package',
-                                'Hafs Uthmani text package',%s,%s,
-                                'QuranEnc API documentation identifies the Hafs_20 package and Quran_text.csv; confirm the exact source package and notice before public release.',
+                        values (%s,'QURAN_TEXT','QuranEnc API arabic_text field (provenance pending)',
+                                'Arabic payload returned by QuranEnc sura endpoint',%s,%s,
+                                'Arabic payload provenance and redistribution terms have not yet been independently confirmed; pending review.',
                                 false)
                         on conflict do nothing
                     """, (verse_id, f"{sura}:{aya}", arabic))
                     inserted += 1
+            if len(seen) != 6236 or inserted != 6236:
+                raise RuntimeError(f"Dataset integrity failed: seen={len(seen)}, processed={inserted}")
             # Intentionally do not mark verses/sources/themes verified.
-    print(json.dumps({"status":"IMPORTED_PENDING_REVIEW","rows_processed":inserted,
-                      "translation_key":KEY,"translation_version":VERSION}))
+    print(json.dumps({"status":"IMPORTED_PENDING_REVIEW","catalog_validation":"PASS",
+                      "integrity_validation":"PASS","rows_processed":inserted,
+                      "unique_coordinates":len(seen),"translation_key":KEY,
+                      "translation_version":VERSION,"arabic_provenance":"PENDING_REVIEW"}))
 finally:
     conn.close()
