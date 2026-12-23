@@ -3,7 +3,8 @@
 ## Current database state
 - Indonesian translation: QuranEnc, key `indonesian_sabiq`, version `1.1.3`.
 - 6,236 ayat imported as pending review.
-- Arabic payload currently came from the QuranEnc surah API response field `arabic_text`. Its exact underlying source package/provenance is not yet independently established.
+- QuranEnc `indonesian_sabiq` v1.1.3 passed exact read-only comparison against the live QuranEnc API: 6,236/6,236 matches, 0 issues (GitHub Actions run `51265687566`). Human content review is still pending.
+- Arabic payload was replaced with the official Tanzil Uthmani download and passed a read-only exact database audit: 6,236/6,236 ayat matched the pinned Tanzil file SHA-256 `4b91f9e6e8ac645d039e4ed85b3be492e795232a31cd22d668ac58238722e26f`; 0 issues. Independent qualified content review is still pending.
 - No tafsir edition is approved or imported.
 - No verse, source, or theme mapping is marked verified.
 
