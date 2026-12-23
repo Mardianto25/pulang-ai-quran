@@ -1,0 +1,36 @@
+name: Inspect official Tanzil Quran text
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download official Tanzil Uthmani text
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p source
+          curl --fail --location --retry 3 \
+            'https://tanzil.net/pub/download/index.php?quranType=uthmani&outType=txt-2&marks=true&sajdah=true&rub=true&agree=true' \
+            --output source/tanzil-uthmani.txt
+          test -s source/tanzil-uthmani.txt
+          echo "SHA256:"
+          sha256sum source/tanzil-uthmani.txt
+          echo "File type:"
+          file source/tanzil-uthmani.txt
+          echo "First 30 lines (format inspection only):"
+          sed -n '1,30p' source/tanzil-uthmani.txt
+          echo "Line count:"
+          wc -l source/tanzil-uthmani.txt
+      - name: Preserve source file as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tanzil-uthmani-source
+          path: source/tanzil-uthmani.txt
+          if-no-files-found: error
+          retention-days: 14
