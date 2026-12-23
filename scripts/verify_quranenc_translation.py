@@ -67,7 +67,13 @@ def issue(issues, key, code, expected="", actual=""):
     issues.append((key[0], key[1], code, str(expected), str(actual)))
 
 # Confirm the exact edition is still present in QuranEnc's live catalogue.
-catalog_payload = get_json("/translations/list/id?localization=id")
+try:
+    catalog_payload = get_json("/translations/list/id?localization=id")
+except Exception as exc:
+    write_report([("", "", "QURANENC_CATALOG_FETCH_FAILED",
+                   f"catalogue response after retries", f"{type(exc).__name__}: {exc}")])
+    print(f"CATALOG_FETCH_FAILED error={type(exc).__name__}: {exc}", flush=True)
+    raise
 catalog = catalog_payload.get("translations", []) if isinstance(catalog_payload, dict) else catalog_payload
 matches = [x for x in catalog if x.get("key") == KEY and str(x.get("version")) == VERSION]
 if len(matches) != 1:
