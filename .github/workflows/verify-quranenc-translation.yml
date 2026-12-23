@@ -1,0 +1,29 @@
+name: Verify QuranEnc Indonesian translation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_DB_JDBC_URL: ${{ vars.SUPABASE_DB_JDBC_URL }}
+      SUPABASE_DB_USERNAME: ${{ vars.SUPABASE_DB_USERNAME }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL driver
+        run: python3 -m pip install --disable-pip-version-check psycopg2-binary
+      - name: Compare database with live QuranEnc edition
+        run: python3 scripts/verify_quranenc_translation.py
+      - name: Upload translation audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pulang-quranenc-translation-audit
+          path: quranenc-translation-audit.csv
+          if-no-files-found: warn
+          retention-days: 30
