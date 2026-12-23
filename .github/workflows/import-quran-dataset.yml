@@ -28,11 +28,6 @@ jobs:
       QURANENC_TRANSLATION_VERSION: ${{ inputs.translation_version }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
-          cache: maven
       - name: Install importer dependency
         run: python3 -m pip install --disable-pip-version-check psycopg2-binary
       - name: Import dataset as pending review
