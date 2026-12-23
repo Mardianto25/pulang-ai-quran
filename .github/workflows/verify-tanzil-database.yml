@@ -1,0 +1,29 @@
+name: Verify Tanzil Database
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_DB_JDBC_URL: ${{ vars.SUPABASE_DB_JDBC_URL }}
+      SUPABASE_DB_USERNAME: ${{ vars.SUPABASE_DB_USERNAME }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL driver
+        run: python3 -m pip install --disable-pip-version-check psycopg2-binary
+      - name: Compare database with pinned Tanzil source
+        run: python3 scripts/verify_tanzil_database.py
+      - name: Upload audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pulang-tanzil-database-audit
+          path: tanzil-database-audit.csv
+          if-no-files-found: warn
+          retention-days: 30
